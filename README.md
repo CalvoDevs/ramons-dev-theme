@@ -124,7 +124,7 @@ ni una clave de proveedor.
 
 ### Manual
 
-Estos comandos quedan disponibles cuando se publique
+Usá estos comandos para instalar el tema desde
 [CalvoDevs/ramons-dev-theme](https://github.com/CalvoDevs/ramons-dev-theme).
 
 Si arrancás con `pi`:
