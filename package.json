@@ -1,0 +1,19 @@
+{
+  "name": "ramons-dev-theme",
+  "version": "1.0.0",
+  "description": "Ramons-Dev theme for Pi and Gentle Shell",
+  "license": "MIT",
+  "author": "CalvoDev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CalvoDevs/ramons-dev-theme.git"
+  },
+  "keywords": ["pi-package", "theme", "gentle-shell"],
+  "files": ["themes/", "NOTICE.md"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "pi": {
+    "themes": ["./themes"]
+  }
+}
