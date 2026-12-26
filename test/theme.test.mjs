@@ -62,13 +62,25 @@ test('the recorded Ramons-Dev colors fill their Pi roles', () => {
   assert.deepEqual(actual, expectedColors);
 });
 
-test('search matches use a recorded pink distinct from the page and active row', () => {
+test('the regular search match fill stands out from the page and active row', () => {
   const theme = readTheme();
   const background = resolveColor(theme, 'searchMatchBg');
   const onPage = contrast(background, resolveColor(theme, 'export.pageBg'));
   assert.ok(onPage >= 3, `Search match on the page: ${onPage.toFixed(2)}:1; expected at least 3:1`);
-  assert.ok(['#F095C8', '#FFB1DD', '#C96AA2'].includes(background));
-  assert.notEqual(background, resolveColor(theme, 'selectedBg'));
+  // Search has its own pink: the recorded accents are too light for pearl text.
+  const onActiveRow = contrast(background, resolveColor(theme, 'selectedBg'));
+  assert.ok(onActiveRow >= 1.5, `Search match against the active row: ${onActiveRow.toFixed(2)}:1; expected at least 1.5:1`);
+});
+
+test('the inverted current search match has a visible fill and readable text', () => {
+  const theme = readTheme();
+  // Pi's fullscreen renderer inverts the same two search tokens for the current match.
+  const fill = resolveColor(theme, 'searchMatchText');
+  const text = resolveColor(theme, 'searchMatchBg');
+  const onPage = contrast(fill, resolveColor(theme, 'export.pageBg'));
+  const textOnFill = contrast(text, fill);
+  assert.ok(onPage >= 3, `Current search match fill on the page: ${onPage.toFixed(2)}:1; expected at least 3:1`);
+  assert.ok(textOnFill >= 4.5, `Current search match text on its fill: ${textOnFill.toFixed(2)}:1; expected at least 4.5:1`);
 });
 
 test('failed tool cards have a separate dark wine background', () => {
