@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="542" viewBox="0 0 640 542" role="img" lang="es" aria-labelledby="title desc">
+<title id="title">Dónde va cada color</title><desc id="desc">Mensaje propio: #2A1523 fondo. Herramientas: #151316 en curso / OK, #3A1722 falló. Fila activa: #863462 en el selector. Texto y borde: #F6EFF3 texto principal, #563040 borde normal. Acento: #FFB1DD borde activo. Markdown: #F095C8 enlace, #C96AA2 borde de cita. Búsqueda: #B3486B fondo, #F6EFF3 texto. Fondo HTML: #1A1218 en vivo: lo pone tu terminal. Pi invierte fondo y texto para el resultado actual de la búsqueda.</desc>
+<rect width="640" height="542" rx="21" fill="#fbf3e6"/>
+<path d="M555 15h13m-6-6v12m23 0h22m-11-11v22" stroke="#863462" stroke-width="3" stroke-linecap="round" fill="none"/>
+<text x="24" y="33" fill="#863462" font-family="monospace" font-size="18" font-weight="700">02 / PALETA EN PANTALLA</text>
+<text x="24" y="83" fill="#29192a" font-family="sans-serif" font-size="41" font-weight="700">Dónde va cada color</text>
+<rect x="24" y="106" width="290" height="94" rx="12" fill="#fff9ef" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="37" y="133" fill="#29192a" font-family="sans-serif" font-size="23" font-weight="700">Mensaje propio</text>
+<rect x="37" y="142" width="23" height="18" rx="4" fill="#2A1523" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="68" y="157" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#2A1523</text>
+<text x="159" y="157" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">fondo</text>
+<rect x="326" y="106" width="290" height="94" rx="12" fill="#fff9ef" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="339" y="133" fill="#29192a" font-family="sans-serif" font-size="23" font-weight="700">Herramientas</text>
+<rect x="339" y="142" width="23" height="18" rx="4" fill="#151316" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="370" y="157" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#151316</text>
+<text x="461" y="157" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">en curso / OK</text>
+<rect x="339" y="169" width="23" height="18" rx="4" fill="#3A1722" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="370" y="184" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#3A1722</text>
+<text x="461" y="184" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">falló</text>
+<rect x="24" y="212" width="290" height="94" rx="12" fill="#fff9ef" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="37" y="239" fill="#29192a" font-family="sans-serif" font-size="23" font-weight="700">Fila activa</text>
+<rect x="37" y="248" width="23" height="18" rx="4" fill="#863462" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="68" y="263" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#863462</text>
+<text x="159" y="263" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">en el selector</text>
+<rect x="326" y="212" width="290" height="94" rx="12" fill="#fff9ef" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="339" y="239" fill="#29192a" font-family="sans-serif" font-size="23" font-weight="700">Texto y borde</text>
+<rect x="339" y="248" width="23" height="18" rx="4" fill="#F6EFF3" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="370" y="263" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#F6EFF3</text>
+<text x="461" y="263" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">texto principal</text>
+<rect x="339" y="275" width="23" height="18" rx="4" fill="#563040" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="370" y="290" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#563040</text>
+<text x="461" y="290" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">borde normal</text>
+<rect x="24" y="318" width="290" height="94" rx="12" fill="#fff9ef" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="37" y="345" fill="#29192a" font-family="sans-serif" font-size="23" font-weight="700">Acento</text>
+<rect x="37" y="354" width="23" height="18" rx="4" fill="#FFB1DD" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="68" y="369" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#FFB1DD</text>
+<text x="159" y="369" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">borde activo</text>
+<rect x="326" y="318" width="290" height="94" rx="12" fill="#fff9ef" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="339" y="345" fill="#29192a" font-family="sans-serif" font-size="23" font-weight="700">Markdown</text>
+<rect x="339" y="354" width="23" height="18" rx="4" fill="#F095C8" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="370" y="369" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#F095C8</text>
+<text x="461" y="369" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">enlace</text>
+<rect x="339" y="381" width="23" height="18" rx="4" fill="#C96AA2" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="370" y="396" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#C96AA2</text>
+<text x="461" y="396" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">borde de cita</text>
+<rect x="24" y="424" width="290" height="94" rx="12" fill="#fff9ef" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="37" y="451" fill="#29192a" font-family="sans-serif" font-size="23" font-weight="700">Búsqueda</text>
+<text x="157" y="450" fill="#5f4356" font-family="sans-serif" font-size="16" font-weight="600">Actual: se invierten</text>
+<rect x="37" y="460" width="23" height="18" rx="4" fill="#B3486B" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="68" y="475" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#B3486B</text>
+<text x="159" y="475" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">fondo</text>
+<rect x="37" y="487" width="23" height="18" rx="4" fill="#F6EFF3" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="68" y="502" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#F6EFF3</text>
+<text x="159" y="502" fill="#5f4356" font-family="sans-serif" font-size="17" font-weight="600">texto</text>
+<rect x="326" y="424" width="290" height="94" rx="12" fill="#fff9ef" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="339" y="451" fill="#29192a" font-family="sans-serif" font-size="23" font-weight="700">Fondo HTML</text>
+<rect x="339" y="460" width="23" height="18" rx="4" fill="#1A1218" stroke="#c0a6ac" stroke-width="1.5"/>
+<text x="370" y="475" fill="#29192a" font-family="monospace" font-size="19" font-weight="700">#1A1218</text>
+<text x="339" y="502" fill="#5f4356" font-family="sans-serif" font-size="18" font-weight="600">en vivo: lo pone tu terminal</text>
+</svg>
