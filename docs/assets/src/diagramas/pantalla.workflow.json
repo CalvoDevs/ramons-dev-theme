@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Del paquete a la pantalla",
+    "output": "pantalla.html",
+    "locale": "es",
+    "animation": "none",
+    "feedback_links": false,
+    "quality_profile": "standard",
+    "legend": { "mode": "hidden" }
+  },
+  "lanes": [
+    { "id": "carga", "label": "Paquete" },
+    { "id": "seleccion", "label": "Selección" },
+    { "id": "resultado", "label": "Pantalla" }
+  ],
+  "nodes": [
+    { "id": "carga", "lane": "carga", "col": 0, "type": "backend", "label": "Pi carga el paquete", "width": 156 },
+    { "id": "menu", "lane": "carga", "col": 1, "type": "frontend", "label": "Abrí /ramons-dev", "width": 160 },
+    { "id": "marca", "lane": "seleccion", "col": 1, "type": "frontend", "label": "Marcá componentes", "width": 160 },
+    { "id": "guarda", "lane": "seleccion", "col": 0, "type": "security", "label": "Guardá con Enter", "width": 156 },
+    { "id": "aplica", "lane": "resultado", "col": 0, "type": "backend", "label": "Pi aplica la selección", "width": 156 },
+    { "id": "vista", "lane": "resultado", "col": 1, "type": "frontend", "label": "Vista interactiva", "width": 160 }
+  ],
+  "edges": [
+    { "from": "carga", "to": "menu", "role": "main" },
+    { "from": "menu", "to": "marca", "role": "main", "fromSide": "bottom", "toSide": "top" },
+    { "from": "marca", "to": "guarda", "role": "main", "fromSide": "left", "toSide": "right" },
+    { "from": "guarda", "to": "aplica", "role": "main", "fromSide": "bottom", "toSide": "top" },
+    { "from": "aplica", "to": "vista", "role": "main" }
+  ]
+}

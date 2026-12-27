@@ -11,6 +11,8 @@ import cairo
 SRC = Path(__file__).resolve().parent
 OUT = SRC.parents[1] / 'arte'
 W, H = 1120, 630
+BRAND_W, LOGO_SIZE = 320, 304
+LOGO = OUT.parents[1] / 'brand' / 'calvodev-logo.png'
 FPS, FRAMES = 12, 60
 
 # Recortes a 1120 × 630. Cada punta se inclina sobre su propia bisagra;
@@ -225,6 +227,52 @@ def pose(t):
     return phase, strength, kick*strength
 
 
+def brand_paper(base):
+    layer = cairo.ImageSurface(cairo.FORMAT_ARGB32, W + BRAND_W, H)
+    ctx = cairo.Context(layer)
+    # El borde de unión cruza el corte de la imagen en lugar de seguirlo.
+    paper_patch(ctx, base, [
+        (1109, 0), (1440, 0), (1440, 630), (1044, 630), (1054, 621),
+        (1059, 609), (1075, 603), (1082, 586), (1090, 583), (1093, 556),
+        (1104, 543), (1098, 526), (1106, 500), (1099, 481), (1108, 463),
+        (1100, 448), (1103, 426), (1095, 399), (1102, 382), (1095, 363),
+        (1103, 344), (1095, 320), (1102, 307), (1098, 280), (1107, 259),
+        (1100, 240), (1106, 218), (1096, 204), (1090, 185), (1100, 164),
+        (1091, 141), (1080, 138), (1085, 118), (1074, 98), (1083, 81),
+        (1080, 68), (1095, 51), (1094, 39), (1107, 25), (1104, 12),
+    ], 1040, 0)
+
+    # Tiras tomadas de la orilla crema y del pie entintado del collage.
+    cream = cutout(base, [(410, 4), (428, 0), (582, 0), (593, 4), (574, 10),
+                          (543, 15), (505, 10), (476, 12), (450, 22), (416, 24)])
+    inked = cutout(base, [(392, 629), (410, 610), (430, 608), (437, 600),
+                          (454, 601), (468, 590), (487, 592), (508, 579), (538, 576),
+                          (556, 585), (566, 605), (576, 630)])
+    place(ctx, inked, (392, 629), -15, 673, 22)
+    place(ctx, cream, (410, 4), -24, 881, 631)
+
+    # Papel ciruela oscuro, con el grano del original debajo del logo.
+    patch = [(1174, 122), (1190, 120), (1204, 111), (1229, 116), (1247, 109),
+             (1266, 116), (1298, 112), (1328, 122), (1344, 117), (1360, 126),
+             (1386, 130), (1396, 143), (1423, 148), (1433, 166), (1440, 169),
+             (1440, 466), (1428, 473), (1421, 493), (1399, 490), (1380, 511),
+             (1359, 514), (1341, 522), (1319, 519), (1295, 532), (1276, 526),
+             (1249, 529), (1231, 517), (1211, 521), (1194, 508), (1172, 506),
+             (1159, 486), (1140, 478), (1136, 457), (1122, 446), (1125, 427),
+             (1116, 412), (1122, 389), (1113, 368), (1118, 350), (1110, 327),
+             (1117, 304), (1109, 290), (1119, 265), (1115, 246), (1129, 226),
+             (1128, 203), (1140, 192), (1139, 174), (1151, 159), (1150, 147)]
+    ink(ctx, [(x + 1, y + 4) for x, y in patch], (.12, .06, .10, .62))
+    paper_patch(ctx, base, patch, 1068, -14)
+    ink(ctx, patch, (.09, .04, .10, .64))
+
+    logo = cairo.ImageSurface.create_from_png(str(LOGO))
+    ctx.translate(W + (BRAND_W - LOGO_SIZE) / 2, (H - LOGO_SIZE) / 2)
+    ctx.scale(LOGO_SIZE / logo.get_width(), LOGO_SIZE / logo.get_height())
+    paint(ctx, logo)
+    return layer
+
+
 def render(scratch):
     ffmpeg('-threads', 1, '-i', SRC / 'portada-base.webp', '-frames:v', 1,
            '-update', 1, scratch / 'base.png')
@@ -232,6 +280,7 @@ def render(scratch):
            '-update', 1, scratch / 'lettering.png')
     base = cairo.ImageSurface.create_from_png(str(scratch / 'base.png'))
     lettering = cairo.ImageSurface.create_from_png(str(scratch / 'lettering.png'))
+    brand = brand_paper(base)
     roller, grip, scrap, tape = (cutout(base, points) for points in (ROLLER, GRIP, SCRAP, TAPE))
     hair = [(cutout(base, points), hinge, degrees, delay) for points, hinge, degrees, delay in HAIR]
     streak = paint_streak()
@@ -291,10 +340,12 @@ def render(scratch):
         stop = int(phase*9)/9
         fly = strength*pulse(stop-.10, .45, .66, .67)
         tips = [strength*pulse(stop-delay, .34, .54, .54) for _, _, _, delay in hair]
-        frame = surface()
+        frame = cairo.ImageSurface(cairo.FORMAT_ARGB32, W + BRAND_W, H)
         ctx = cairo.Context(frame)
-        if roll or fly or any(tips):
-            paint(ctx, backing)
+        moving = roll or fly or any(tips)
+        paint(ctx, backing if moving else base)
+        paint(ctx, brand)
+        if moving:
             for (layer, hinge, degrees, _), tip in zip(hair, tips, strict=True):
                 ctx.save()
                 # Justo por encima de la raíz fija, reduce el salto del recorte.
@@ -305,10 +356,8 @@ def render(scratch):
                 ctx.restore()
             place(ctx, scrap, (897, 99), 51*fly, 82*fly, -62*fly)
             place(ctx, tape, (973, 111), 32*fly, 74*fly, -33*fly)
-        else:
-            paint(ctx, base)
         wash(ctx, streak, phase, strength)
-        if roll or fly or any(tips):
+        if moving:
             place(ctx, roller, (571, 382), -27*roll)
             paint(ctx, grip)
             # Astillas chicas siguen trayectorias separadas de los recortes de origen.

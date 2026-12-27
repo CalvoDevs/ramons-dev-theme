@@ -1,9 +1,10 @@
-<!-- markdownlint-configure-file {"MD013": false, "MD041": false, "MD033": {"allowed_elements": ["a", "b", "br", "div", "h1", "img", "p", "picture", "source", "sub"]}} -->
+<!-- markdownlint-configure-file {"MD013": false, "MD041": false, "MD033": {"allowed_elements": ["a", "b", "br", "div", "h1", "h2", "img", "p", "picture", "source", "sub"]}} -->
 <div align="center">
-  <img src="docs/assets/arte/portada.gif" width="100%" alt="Una pantera rosa con cresta sale de un monitor y salpica pintura con un rodillo al lado del nombre Ramons-Dev.">
+  <img src="docs/assets/arte/portada.gif" width="100%" alt="Una pantera rosa con cresta sale de un monitor y salpica pintura con un rodillo. El título Ramons-Dev está a la izquierda y el logo circular de CalvoDev, a la derecha.">
   <br>
-  <sub>Collage de IA en Google Flow, rotulado y animado por recortes. <a href="docs/assets/arte/portada.webp">Ver la portada fija</a>.</sub>
-  <h1>Ramons-Dev</h1>
+  <sub>Collage de IA en Google Flow, rotulado y animado por recortes, con el logo de CalvoDev. <a href="docs/assets/arte/portada.webp">Ver la portada fija</a>.</sub>
+  <a name="ramons-dev"></a>
+  <h1 align="center">Ramons-Dev</h1>
   <b>Tema ciruela y menú de componentes para Pi y Gentle Shell.</b>
   <br>
   Elegí si querés la paleta, los marcos, el fondo ciruela o los extras, desde /ramons-dev.
@@ -34,7 +35,7 @@
   <a href="#cuándo-usarlo">Cuándo usarlo</a> · <a href="#cómo-usarlo">Cómo usarlo</a> ·
   <a href="#límites-y-solución-de-problemas">Límites y solución de problemas</a> ·
   <a href="#instalación">Instalación</a> · <a href="#qué-incluye">Qué incluye</a> ·
-  <a href="#créditos">Créditos</a> · <a href="#licencia">Licencia</a>
+  <a href="#créditos">Créditos</a> · <a href="#licencia">Licencia</a> · <a href="#comunidad">Comunidad</a>
 </p>
 
 **Instalación rápida.** Con [Pi o Gentle Shell y Git](#requisitos) instalados,
@@ -53,7 +54,8 @@ muestra el menú. Si **Colores** no está marcado, bajá hasta esa fila y
 marcala con **Espacio**. Guardá con **Enter** para ver los acentos rosa de
 Ramons-Dev.
 
-## Menú de componentes
+<a name="menú-de-componentes"></a>
+<h2 align="center">Menú de componentes</h2>
 
 <p align="center">
   <img src="docs/assets/arte/menu.webp" width="540" alt="Un armadillo punk acciona un interruptor de una pared con seis palancas. Cuatro luces rosas están prendidas.">
@@ -138,7 +140,8 @@ el comando o atajo sigue registrado en la sesión, solo avisa cómo reactivarlo.
   <br><sub>Demo muda de 11 s con siete estados de Pi. En tmux se guarda Fondo ciruela, pero la terminal no cambia de color.</sub>
 </p>
 
-## Qué es
+<a name="qué-es"></a>
+<h2 align="center">Qué es</h2>
 
 Ramons-Dev es un paquete para Pi y Gentle Shell. El tema cambia los colores
 de la interfaz en la terminal y de sus exportaciones HTML. La extensión abre
@@ -151,7 +154,8 @@ fork original.
   <br><sub>Ilustración de Google Flow. El camaleón toma los colores de la ventana; la interfaz real está abajo.</sub>
 </p>
 
-## Qué cambia
+<a name="qué-cambia"></a>
+<h2 align="center">Qué cambia</h2>
 
 Tus mensajes quedan sobre ciruela y las herramientas sobre un fondo más
 oscuro. Desde 1.1.0, las coincidencias de búsqueda tienen un relleno propio:
@@ -207,7 +211,13 @@ explica cómo repetirlas.
   <br><sub>Búsqueda. Al pasar a la siguiente coincidencia, Pi invierte el par de colores para mostrar cuál está activa.</sub>
 </p>
 
-## Cómo funciona
+<a name="cómo-funciona"></a>
+<h2 align="center">Cómo funciona</h2>
+
+<p align="center">
+  <img src="docs/assets/arte/como-funciona.webp" width="540" alt="Un gecko con gorro tira de una cuerda entre bambalinas. Tres paneles de papel de colores cuelgan dentro de un monitor.">
+  <br><sub>Ilustración generada con IA en Google Flow. El gecko cambia los paneles de la pantalla desde atrás.</sub>
+</p>
 
 El [manifiesto](package.json) declara la carpeta `themes/` y una extensión:
 [`ramons-dev.ts`](extensions/ramons-dev.ts). Pi usa los roles de color de
@@ -219,12 +229,13 @@ si puede verificarlo y restaurarlo. `export.pageBg` solo fija el fondo del HTML.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagramas/pantalla-dark.svg">
-    <img src="docs/assets/diagramas/pantalla-light.svg" width="640" alt="package.json declara el tema y la extensión. Pi usa la paleta y los componentes elegidos; la extensión puede pedirle al emulador un fondo opcional.">
+    <img src="docs/assets/diagramas/pantalla-light.svg" width="431" alt="Pi carga el paquete. Abrí /ramons-dev, marcá los componentes y guardá con Enter para aplicarlos a la vista interactiva. Esc cierra sin aplicar cambios.">
   </picture>
-  <br><sub>Del paquete a la pantalla. <a href="docs/assets/src/diagramas/pantalla.architecture.json">Fuente editable de Archify</a>.</sub>
+  <br><sub>Del paquete a la pantalla, por el menú de componentes. <a href="docs/assets/src/diagramas/pantalla.workflow.json">Fuente editable de Archify</a>.</sub>
 </p>
 
-## Paleta y contraste
+<a name="paleta-y-contraste"></a>
+<h2 align="center">Paleta y contraste</h2>
 
 <p align="center">
   <img src="docs/assets/arte/paleta.webp" width="540" alt="Un pulpo con gorro de cocinero mezcla pintura ciruela, rosa, perla y menta en una sartén.">
@@ -278,7 +289,8 @@ Las [pruebas de contraste](test/theme.test.mjs) exigen al menos 4,5:1 para los
 pares de texto que cubren; los rótulos atenuados de la fila activa quedan
 [fuera de ese umbral](#límites-y-solución-de-problemas).
 
-## Cuándo usarlo
+<a name="cuándo-usarlo"></a>
+<h2 align="center">Cuándo usarlo</h2>
 
 Si revisás cambios en una terminal oscura, el diff separa agregados y borrados
 y las tarjetas fallidas tienen un fondo distinto. Si alternás entre fondos
@@ -291,7 +303,13 @@ usá `system` en vez de este tema.
   <br><sub>Ilustración de Google Flow para la sesión nocturna: el tema está pensado para un fondo oscuro.</sub>
 </p>
 
-## Cómo usarlo
+<a name="cómo-usarlo"></a>
+<h2 align="center">Cómo usarlo</h2>
+
+<p align="center">
+  <img src="docs/assets/arte/como-usarlo.webp" width="540" alt="Un caniche con cresta rosa aprieta un botón de una rockola. Cintas de color recorren el piso y la barra del bar.">
+  <br><sub>Ilustración generada con IA en Google Flow para el paso de activar la paleta.</sub>
+</p>
 
 En el [menú de componentes](#menú-de-componentes), marcá **Colores** y
 guardá con **Enter** para activar la paleta. Si preferís combinarla con otro
@@ -328,7 +346,8 @@ Pi debería abrir con los acentos rosa de Ramons-Dev y mostrarlo activo si
 consultás `/settings` → **Theme**. Para esta prueba no hace falta enviarle
 un mensaje al modelo ni volver a elegir el tema en el menú.
 
-## Límites y solución de problemas
+<a name="límites-y-solución-de-problemas"></a>
+<h2 align="center">Límites y solución de problemas</h2>
 
 <p align="center">
   <img src="docs/assets/arte/limites.webp" width="540" alt="Un topo con anteojos mira unas marcas finas sobre una franja rosa con una lupa. Detrás hay una pared menta y un balde de pintura.">
@@ -366,7 +385,8 @@ un mensaje al modelo ni volver a elegir el tema en el menú.
 
 El paquete no cambia la fuente ni trae una variante clara.
 
-## Instalación
+<a name="instalación"></a>
+<h2 align="center">Instalación</h2>
 
 <p align="center">
   <img src="docs/assets/arte/instalacion.webp" width="540" alt="Un mapache sobre patines acerca un cartucho rosa a una computadora antigua, entre adhesivos de estrellas y rayos.">
@@ -455,7 +475,13 @@ abrir /ramons-dev y qué teclas usar,
 sin elegir por mí ni cerrar mi sesión.
 ```
 
-## Qué incluye
+<a name="qué-incluye"></a>
+<h2 align="center">Qué incluye</h2>
+
+<p align="center">
+  <img src="docs/assets/arte/que-incluye.webp" width="540" alt="Un topo con rodillo en una caja de herramientas, rodeado de calcos de un marco, un dial, tarjetas, una brocha y una lata de pintura.">
+  <br><sub>Ilustración generada con IA en Google Flow. La caja reúne los componentes del paquete.</sub>
+</p>
 
 El paquete distribuye el [tema JSON](themes/Ramons-Dev.json), la
 [extensión del menú](extensions/ramons-dev.ts) con sus módulos y la
@@ -520,33 +546,50 @@ de 1.2.0. Cubren la paleta, el menú y su selección, los marcos, la restauraci�
 del fondo y los extras. Las capturas usan sesiones inventadas. Esta verificación
 no incluye descargas, actualizaciones ni retiros del paquete.
 
-## Créditos
+<a name="créditos"></a>
+<h2 align="center">Créditos</h2>
 
 <p align="center">
   <img src="docs/assets/arte/creditos.webp" width="540" alt="Tres gatos tocan guitarra, cantan y tocan la batería bajo un reflector, entre cintas ciruela, rosa, menta y crema.">
   <br><sub>Afiche de Google Flow para los créditos de la reconstrucción.</sub>
 </p>
 
-[CalvoDev](https://github.com/CalvoDevs) reconstruyó Ramons-Dev sobre
-`Gentleman-Cute.json` de `gentle-pi`, de
-[Gentle Shell (Gentleman Programming)](https://github.com/Gentleman-Programming/gentle-shell).
-Se conserva el aviso MIT de Mario Zechner. El fork anterior se inspiró en
-[pi-cinlodev-cute](https://github.com/CinloDev/pi-cinlodev-cute), de Cintia
-Losada; esta reconstrucción no reutiliza archivos ni código de ese proyecto.
-Los marcos vienen de la extensión `message-frames` de CalvoDev. El dibujo
-conserva los bordes redondeados y los rótulos de rol que se inspiraron en
-[j0k3r-pi](https://github.com/j0k3r-dev-rgl/j0k3r-pi), sin copiar su código.
-Copiar comandos y el selector F9 se basan en sus extensiones independientes
-`copy-commands` y `model-picker`. [NOTICE.md](NOTICE.md) reúne los avisos.
+### Tema y extensiones
 
-El [inventario de arte](docs/assets/src/arte/README.md) distingue las
-ilustraciones de Google Flow, la animación de portada y los diagramas. El
-[manifiesto de capturas](docs/assets/src/capturas/README.md) describe los datos
-inventados y el render de la salida real de Pi con Cairo/Pango.
+- [Ramons-Dev](https://github.com/CalvoDevs/ramons-dev-theme), de CalvoDev (MIT): reconstrucción del tema y menú de componentes.
+- [Gentle Shell](https://github.com/Gentleman-Programming/gentle-shell), de Gentleman Programming (`gentle-pi`, MIT, con el aviso de Mario Zechner): aporta `Gentleman-Cute.json`, la base del tema.
+- [pi-cinlodev-cute](https://github.com/CinloDev/pi-cinlodev-cute), de Cintia Losada (MIT): inspiró el fork anterior. Esta reconstrucción no reutiliza archivos ni código de ese proyecto.
+- [message-frames](extensions/message-frames/), de CalvoDev (MIT en este paquete): aporta el código de dibujo de los marcos.
+- [j0k3r-pi](https://github.com/j0k3r-dev-rgl/j0k3r-pi), de j0k3r-dev-rgl (licencia no verificada): inspiró los bordes redondeados y los rótulos de rol. No se reutilizó código.
+- [copy-commands](extensions/copy-commands/), de CalvoDev (MIT en este paquete): la extensión independiente es la base de Copiar comandos.
+- [model-picker](extensions/model-picker/), de CalvoDev (MIT en este paquete): la extensión independiente es la base del selector F9.
 
-## Licencia
+[NOTICE.md](NOTICE.md) reúne los avisos del código.
+
+### Arte, capturas y diagramas
+
+- [Google Flow](https://labs.google/fx/tools/flow), de Google ([términos de Google](https://policies.google.com/terms)): generó las ilustraciones de IA y la base de la portada. El [inventario de arte](docs/assets/src/arte/README.md) registra su procedencia y los retoques; la licencia MIT del código no cubre estas imágenes.
+- [CalvoDev](https://github.com/CalvoDevs) (arte de marca, aparte de MIT): proveyó su logo circular para la portada y la ilustración de bienvenida de Discord.
+- [Pi](https://github.com/earendil-works/pi), de Mario Zechner y colaboradores (MIT): dibujó la interfaz de las sesiones inventadas del [manifiesto de capturas](docs/assets/src/capturas/README.md). La salida se renderizó con Cairo/Pango.
+- [Archify](https://github.com/tt-a1i/archify), de tt-a1i (Apache-2.0): dibuja el flujo a partir del JSON.
+- [Creative-stack](https://github.com/CalvoDevs/Creative-stack), de CalvoDev (MIT): aporta el [estilo del flujo](docs/assets/src/diagramas/estilo-flujo.py).
+- [Shields.io](https://shields.io/), de quienes contribuyen al proyecto (Apache-2.0): sirve las insignias de la cabecera.
+
+<a name="licencia"></a>
+<h2 align="center">Licencia</h2>
 
 El paquete se distribuye bajo [MIT](LICENSE) con los avisos de
 [NOTICE.md](NOTICE.md), que distinguen el código reutilizado de las referencias
-visuales. La procedencia de las imágenes está documentada en
-[Créditos](#créditos).
+visuales. La procedencia de las imágenes y las marcas se detalla en
+[Créditos](#créditos); no forman parte de la licencia del código.
+
+<a name="comunidad"></a>
+<h2 align="center">Comunidad</h2>
+
+Sumate a [Discord](https://discord.gg/gbRjqCsv7), mirá [YouTube](https://www.youtube.com/@Calvo-Dev), leé la [Wiki](https://wiki.rdktech.us/) o encontrá a [CalvoDev en GitHub](https://github.com/CalvoDevs).
+
+<p align="center">
+  <a href="https://discord.gg/gbRjqCsv7"><img src="docs/brand/calvodev-community.jpg" width="600" alt="Cartel de bienvenida del Discord de CalvoDev con un retrato celeste sobre un circuito."></a>
+  <br>
+  <sub>Ilustración de bienvenida provista por CalvoDev.</sub>
+</p>
