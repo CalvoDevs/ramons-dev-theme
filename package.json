@@ -9,11 +9,16 @@
     "url": "git+https://github.com/CalvoDevs/ramons-dev-theme.git"
   },
   "keywords": ["pi-package", "theme", "gentle-shell"],
-  "files": ["themes/", "NOTICE.md"],
+  "files": ["themes/", "extensions/", "NOTICE.md"],
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test test/*.test.mjs"
   },
   "pi": {
+    "extensions": ["./extensions/ramons-dev.ts"],
     "themes": ["./themes"]
   }
 }
