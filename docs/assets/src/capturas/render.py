@@ -93,12 +93,13 @@ def text(context, value, x, y, size, color, family="DejaVu Sans Mono", bold=Fals
     PangoCairo.show_layout(context, layout)
 
 
-# Single-line terminal box glyphs. Extend the strokes to the cell edge so
-# the installed font's advance and the chosen line height cannot leave gaps.
+# Extend box strokes to the cell edge so the installed font's advance
+# and the chosen line height cannot leave gaps.
 JOINS = {"─": "lr", "│": "ud", "┌": "rd", "┐": "ld", "└": "ru", "┘": "lu", "├": "rud"}
+ROUNDED = {"╭": (1, 1), "╮": (-1, 1), "╰": (1, -1), "╯": (-1, -1)}
 
 
-def pane(context, rows, x, y, width):
+def pane(context, rows, x, y, width, rounded):
     for i, row in enumerate(rows):
         for j, (ch, style) in enumerate(row[:width]):
             left, top = x + j * CELL, y + i * LINE
@@ -116,23 +117,33 @@ def pane(context, rows, x, y, width):
                 if "u" in sides or "d" in sides:
                     a, b = (top if "u" in sides else my - 1), (top + LINE if "d" in sides else my + 1)
                     fill(context, fg, mx - 1, a, 2, b - a)
+            elif rounded and ch in ROUNDED:
+                horizontal, vertical = ROUNDED[ch]
+                mx, my = left + CELL // 2, top + LINE // 2
+                context.set_source_rgb(*(c / 255 for c in fg))
+                context.set_line_width(2)
+                context.move_to(mx + horizontal * CELL // 2, my)
+                context.line_to(mx + horizontal * 8, my)
+                context.curve_to(mx + horizontal * 3, my, mx, my + vertical * 3, mx, my + vertical * 8)
+                context.line_to(mx, my + vertical * LINE // 2)
+                context.stroke()
             elif ch != " ":
                 text(context, ch, left, top, 36, fg, bold=style.bold, italic=style.italic)
             if style.underline:
                 fill(context, fg, left, top + LINE - 5, CELL, 2)
 
 
-def panel(cr, rows, width, y, title, accent):
+def panel(cr, rows, width, y, title, accent, rounded):
     pixels = width * CELL + EDGE * 2
     fill(cr, CHROME, 0, y, pixels, TOP)
     fill(cr, accent, EDGE, y + 26, 8, 19)
     text(cr, title, EDGE + 22, y + 16, 29, accent, "DejaVu Sans", bold=True)
     fill(cr, RULE, 0, y + TOP - 2, pixels, 2)
-    pane(cr, rows, EDGE, y + TOP + 14, width)
+    pane(cr, rows, EDGE, y + TOP + 14, width, rounded)
     return y + TOP + len(rows) * LINE + 28
 
 
-def emit(path, width, panels, mobile, footer=""):
+def emit(path, width, panels, mobile, footer="", *, rounded=False):
     height = sum(TOP + len(rows) * LINE + 28 for rows, _, _ in panels) + (64 if footer else 0)
     pixels = width * CELL + EDGE * 2
     surface = cairo.ImageSurface(cairo.FORMAT_RGB24, pixels, height)
@@ -140,7 +151,7 @@ def emit(path, width, panels, mobile, footer=""):
     fill(cr, BG, 0, 0, pixels, height)
     y = 0
     for rows, label, accent in panels:
-        y = panel(cr, rows, width, y, label, accent)
+        y = panel(cr, rows, width, y, label, accent, rounded)
     if footer:
         fill(cr, RULE, 0, y, pixels, 2)
         text(cr, footer, EDGE, y + 15, 25, QUIET, "DejaVu Sans")
@@ -176,10 +187,24 @@ STEPS = [
 ]
 
 
+MENU_STEPS = [
+    ("01 · Escribí /ramons-dev", 1.2),
+    ("02 · Enter abre el menú", 1.9),
+    ("03 · Bajá hasta Marcos", 1.2),
+    ("04 · Espacio marca Marcos", 1.3),
+    ("05 · Marcá Fondo ciruela", 1.3),
+    ("06 · Marcá Copiar comandos", 1.5),
+    ("07 · Enter guarda · Marcos activos", 2.6),
+]
+
+
 def render(root, output):
-    frames, mobile, gif = (root / name for name in ("frames", "mobile", "gif"))
-    for directory in (output, mobile, gif):
+    frames, mobile, gif, menu_gif = (root / name for name in ("frames", "mobile", "gif", "menu-gif"))
+    include_theme = (frames / "selector.ansi").exists()
+    for directory in (output, mobile, menu_gif):
         directory.mkdir(exist_ok=True, parents=True)
+    if include_theme:
+        gif.mkdir(exist_ok=True)
 
     def rows(name, start, end):
         data = list(cells(frames / f"{name}.ansi"))
@@ -189,40 +214,67 @@ def render(root, output):
         assert not re.search(r"/var/|/home/|\.invalid|@|0\.\d+%/", visible), (name, "Unexpected terminal chrome")
         return selected
 
-    for name, title, width, start, end, foot in STILLS:
-        emit(output / f"{name}.png", width, [(rows(name, start, end), title, ACCENT)], mobile, foot)
+    def write_steps(directory, durations):
+        playlist = ["ffconcat version 1.0"]
+        for index, duration in enumerate(durations):
+            playlist.extend([f"file step-{index}.png", f"duration {duration}"])
+        # Concat needs the opening file again to end the last hold.
+        playlist.append("file step-0.png")
+        (directory / "steps.ffconcat").write_text("\n".join(playlist) + "\n")
 
-    selector = rows("selector", 21, 27)
-    emit(output / "theme-selector.png", 20, [(selector, "Temas · /settings", ACCENT)], mobile)
+    def render_theme():
+        for name, title, width, start, end, foot in STILLS:
+            emit(output / f"{name}.png", width, [(rows(name, start, end), title, ACCENT)], mobile, foot)
 
-    comparisons = [("tree", 14, 17, "fila activa"), ("tools", 10, 16, "tarjeta fallida"),
-                   ("search", 1, 8, "coincidencias")]
-    panels = []
-    for name, start, end, subject in comparisons:
-        before = rows(name + "-cute", start, end)
-        after = rows(name, start, end)
-        assert [[ch for ch, _ in row] for row in before] == [[ch for ch, _ in row] for row in after], name
-        assert before != after, name
-        panels.extend([(before, f"Gentleman-Cute · {subject}", (240, 149, 200)),
-                       (after, f"Ramons-Dev · {subject}", ACCENT)])
-    emit(output / "before-after.png", 45, panels, mobile)
+        selector = rows("selector", 21, 27)
+        emit(output / "theme-selector.png", 20, [(selector, "Temas · /settings", ACCENT)], mobile)
 
-    playlist = ["ffconcat version 1.0"]
-    for index, (title, start, end, duration) in enumerate(STEPS):
-        path = gif / f"step-{index}.png"
-        frame = rows(f"demo-{index}", start, end)
-        if index == 1:
-            # Keep the typed command; skip the seven blank rows above its editor.
-            frame += rows("demo-1", 26, 30)
-        if index in (3, 4):
-            # Pi truncates the help column at this pane width. Keep the option names.
-            frame[11:13] = [row[:20] for row in frame[11:13]]
-        emit(path, 53, [(frame, title, ACCENT)], None)
-        playlist.extend([f"file {path.name}", f"duration {duration}"])
-    # Concat needs a final file to end the last hold. Repeat the opening
-    # frame so the extra output frames land at the start of the next loop.
-    playlist.append("file step-0.png")
-    (gif / "steps.ffconcat").write_text("\n".join(playlist) + "\n")
+        comparisons = [("tree", 14, 17, "fila activa"), ("tools", 10, 16, "tarjeta fallida"),
+                       ("search", 1, 8, "coincidencias")]
+        panels = []
+        for name, start, end, subject in comparisons:
+            before = rows(name + "-cute", start, end)
+            after = rows(name, start, end)
+            assert [[ch for ch, _ in row] for row in before] == [[ch for ch, _ in row] for row in after], name
+            assert before != after, name
+            panels.extend([(before, f"Gentleman-Cute · {subject}", (240, 149, 200)),
+                           (after, f"Ramons-Dev · {subject}", ACCENT)])
+        emit(output / "before-after.png", 45, panels, mobile)
+
+        for index, (title, start, end, _) in enumerate(STEPS):
+            frame = rows(f"demo-{index}", start, end)
+            if index == 1:
+                # Keep the typed command; skip the seven blank rows above its editor.
+                frame += rows("demo-1", 26, 30)
+            if index in (3, 4):
+                # Pi truncates the help column at this pane width. Keep the option names.
+                frame[11:13] = [row[:20] for row in frame[11:13]]
+            emit(gif / f"step-{index}.png", 53, [(frame, title, ACCENT)], None)
+        write_steps(gif, (step[3] for step in STEPS))
+
+    if include_theme:
+        render_theme()
+
+    def checklist(index):
+        return rows(f"menu-{index}", 14, 31)
+
+    emit(output / "menu.png", 42, [(checklist(5), "/ramons-dev · Lista de componentes", ACCENT)], mobile)
+    emit(output / "frames.png", 44, [(rows("menu-6", 0, 9), "Marcos · Mensaje y respuesta", ACCENT)], mobile, rounded=True)
+    copy = rows("copy-command", 5, 15) + [[]] + rows("copy-command", 24, 25)
+    emit(output / "copy-command.png", 44, [(copy, "/copiar-comando 1", ACCENT)], mobile, rounded=True)
+    picker = [row[2:46] for row in rows("model-picker", 7, 23)]
+    emit(output / "model-picker.png", 44, [(picker, "F9 · Modelos de prueba", ACCENT)], mobile, rounded=True)
+
+    for index, (title, _) in enumerate(MENU_STEPS):
+        if index == 0:
+            frame = rows("menu-0", 0, 5) + [[]] + rows("menu-0", 27, 30)
+        elif index == len(MENU_STEPS) - 1:
+            frame = rows("menu-6", 0, 12)
+        else:
+            frame = checklist(index)
+        frame += [[] for _ in range(17 - len(frame))]
+        emit(menu_gif / f"step-{index}.png", 44, [(frame, title, ACCENT)], mobile=None, rounded=True)
+    write_steps(menu_gif, (duration for _, duration in MENU_STEPS))
 
 
 if __name__ == "__main__":

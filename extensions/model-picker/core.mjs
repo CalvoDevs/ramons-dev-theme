@@ -80,7 +80,7 @@ export function createPicker(options, dependencies) {
       const fill = Math.max(0, width - 4 - visibleWidth(head) - CLOSE.length);
       closeAt = 2 + visibleWidth(head) + fill;
       const top = `${border('╭─')}${theme.fg('accent', head)}${border('─'.repeat(fill))}${theme.fg('error', CLOSE)}${border('─╮')}`;
-      const hint = truncateToWidth(' Esc Cerrá ', Math.max(0, width - 4), '');
+      const hint = truncateToWidth(' Esc cerrar ', Math.max(0, width - 4), '');
       const bottom = border(`╰─${hint}${'─'.repeat(Math.max(0, width - 4 - visibleWidth(hint)))}─╯`);
       // Native selectors draw their own full-width rules; the frame replaces them.
       const body = child.render(inner).filter(line => !/^─+$/.test(line.replace(/\x1b\[[0-9;:]*m/g, '')));

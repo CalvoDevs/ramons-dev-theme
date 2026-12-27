@@ -48,6 +48,23 @@ def call(identifier, name, **args):
     return dict(type="toolCall", id=identifier, name=name, arguments=args)
 
 
+COPY_COMMAND = "printf '%s\\n' 'Linterna lista'"
+
+
+def seed_components(root: Path, workspace: Path):
+    frames = Session(7, workspace)
+    frames.user("¿Cómo dejo la linterna en espera?")
+    frames.reply(prose("Usá un pulso corto cada segundo."))
+    frames.save(root / "frames.jsonl")
+
+    copy = Session(8, workspace)
+    copy.user("Pasame un comando para la demo.")
+    copy.reply(prose(f"Imprimí el mensaje de prueba:\n\n```sh\n{COPY_COMMAND}\n```"))
+    copy.save(root / "copy-command.jsonl")
+
+    Session(9, workspace).save(root / "model-picker.jsonl")
+
+
 def seed(root: Path, workspace: Path):
     chat = Session(1, workspace)
     chat.user("¿La linterna puede dar dos señales?")

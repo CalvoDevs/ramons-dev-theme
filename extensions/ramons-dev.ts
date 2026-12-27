@@ -90,8 +90,8 @@ function checklist(ctx: ExtensionContext, initial: Component[], fallback: string
           add(index === cursor ? 'accent' : 'text', `${index === cursor ? '>' : ' '} [${mark}] ${label}`);
           add('muted', `    ${description}`);
         });
-        add('muted', '↑/↓ Movete · Espacio Marcá');
-        add('muted', 'Enter Guardá · Esc Cerrá');
+        add('muted', '↑/↓ mover · Espacio marcar');
+        add('muted', 'Enter guardar · Esc cerrar');
         cache = { width, lines };
         return lines;
       },

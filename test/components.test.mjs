@@ -166,8 +166,7 @@ if (!root) {
     assert.equal(frameCount(), 0);
     assert.equal(run.ctx.ui.theme.name, 'dark');
     assert.deepEqual(slots(run), entries);
-    assert.match(lines(run).join('\n'), /↑\/↓ Movete.*Espacio Marcá/s);
-    assert.match(lines(run).join('\n'), /Enter Guardá.*Esc Cerrá/s);
+    assert.deepEqual(lines(run).slice(-2), ['↑/↓ mover · Espacio marcar', 'Enter guardar · Esc cerrar']);
     assert.ok(run.menu.render(22).every((row) => visibleWidth(row) <= 22));
     assert.ok(run.menu.render(22).some((row) => row !== plain(row)));
     keys(run, ' ');

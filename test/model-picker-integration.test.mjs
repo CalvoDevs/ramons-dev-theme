@@ -141,7 +141,7 @@ test('frame: rounded theme border on all sides, title, close button, exact width
     const lines = picker.render(width).map(line => line.replace(/\x1b\[[0-9;:]*m/g, ''));
     assert.ok(lines.every(line => tui.visibleWidth(line) === width), `width ${width}`);
     assert.match(lines[0], /^╭─ .*Modelo.* ✕ ─╮$/);
-    assert.match(lines.at(-1), /^╰─.*Esc.*─╯$/);
+    assert.match(lines.at(-1), /^╰─ Esc cerrar ─+╯$/);
     assert.ok(lines.slice(1, -1).every(line => line.startsWith('│ ') && line.endsWith(' │')));
   }
   assert.ok(colors.has('borderAccent'));

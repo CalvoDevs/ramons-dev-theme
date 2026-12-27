@@ -60,7 +60,7 @@ test('F9 and command share one overlay and apply model before effort without sav
       ['custom', { overlay: true, overlayOptions: { anchor: 'center', width: '85%', minWidth: 44, maxHeight: '85%' } }],
       ['model', model], ['level', 'high'], ['notify', 'Modelo: reasoner · esfuerzo: high', 'info'],
     ]);
-    assert.match(h.commands.get('model-picker').description, /F9/);
+    assert.equal(h.commands.get('model-picker').description, 'Elegí el modelo y el esfuerzo (F9); cerrá con Esc o ✕');
   }
 });
 
