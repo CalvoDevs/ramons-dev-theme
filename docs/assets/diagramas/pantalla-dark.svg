@@ -1,30 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="532" viewBox="0 0 640 532" role="img" lang="es" aria-labelledby="title desc">
-<title id="title">Del paquete a la pantalla</title><desc id="desc">package.json declara ./themes. Pi carga Ramons-Dev.json y aplica sus colores. El emulador de terminal pinta el fondo de la vista interactiva.</desc>
+<title id="title">Del paquete a la pantalla</title><desc id="desc">package.json declara el tema Ramons-Dev.json y la extensión ramons-dev.ts. Pi usa la paleta y los componentes elegidos. El emulador pinta el fondo; la extensión puede pedirle un cambio en una terminal compatible.</desc>
 <rect width="640" height="532" rx="21" fill="#211723"/>
 <path d="M555 15h13m-6-6v12m23 0h22m-11-11v22" stroke="#ffb1dd" stroke-width="3" stroke-linecap="round" fill="none"/>
-<text x="24" y="33" fill="#ffb1dd" font-family="monospace" font-size="18" font-weight="700">01 / CARGA DEL TEMA</text>
+<text x="24" y="33" fill="#ffb1dd" font-family="monospace" font-size="18" font-weight="700">01 / TEMA Y COMPONENTES</text>
 <text x="24" y="83" fill="#f6eff3" font-family="sans-serif" font-size="41" font-weight="700">Del paquete a la pantalla</text>
 <rect x="24" y="115" width="270" height="89" rx="13" fill="#2e2130" stroke="#74556a" stroke-width="1.5"/>
 <text x="39" y="139" fill="#ffb1dd" font-family="monospace" font-size="17" font-weight="700">01</text>
 <text x="39" y="168" fill="#f6eff3" font-family="sans-serif" font-size="24" font-weight="700">package.json</text>
-<text x="39" y="192" fill="#e2c6d4" font-family="sans-serif" font-size="18" font-weight="600">pi.themes → ./themes</text>
+<text x="39" y="192" fill="#e2c6d4" font-family="sans-serif" font-size="18" font-weight="600">Declara tema y extensión</text>
 <rect x="346" y="115" width="270" height="89" rx="13" fill="#2e2130" stroke="#74556a" stroke-width="1.5"/>
 <text x="361" y="139" fill="#ffb1dd" font-family="monospace" font-size="17" font-weight="700">02</text>
 <text x="361" y="168" fill="#f6eff3" font-family="sans-serif" font-size="24" font-weight="700">Ramons-Dev.json</text>
 <text x="361" y="192" fill="#e2c6d4" font-family="sans-serif" font-size="18" font-weight="600">Roles de color</text>
+<rect x="24" y="266" width="270" height="89" rx="13" fill="#2a3d36" stroke="#74556a" stroke-width="1.5"/>
+<text x="39" y="290" fill="#ffb1dd" font-family="monospace" font-size="17" font-weight="700">03</text>
+<text x="39" y="319" fill="#f6eff3" font-family="sans-serif" font-size="24" font-weight="700">ramons-dev.ts</text>
+<text x="39" y="343" fill="#e2c6d4" font-family="sans-serif" font-size="18" font-weight="600">/ramons-dev y selección</text>
 <rect x="346" y="266" width="270" height="89" rx="13" fill="#46253c" stroke="#74556a" stroke-width="1.5"/>
-<text x="361" y="290" fill="#ffb1dd" font-family="monospace" font-size="17" font-weight="700">03</text>
+<text x="361" y="290" fill="#ffb1dd" font-family="monospace" font-size="17" font-weight="700">04</text>
 <text x="361" y="319" fill="#f6eff3" font-family="sans-serif" font-size="24" font-weight="700">Pi</text>
-<text x="361" y="343" fill="#e2c6d4" font-family="sans-serif" font-size="18" font-weight="600">Carga el tema elegido</text>
+<text x="361" y="343" fill="#e2c6d4" font-family="sans-serif" font-size="18" font-weight="600">Carga tema y extensión</text>
 <rect x="24" y="416" width="270" height="89" rx="13" fill="#2a3d36" stroke="#74556a" stroke-width="1.5"/>
 <text x="39" y="440" fill="#ffb1dd" font-family="monospace" font-size="17" font-weight="700">+</text>
 <text x="39" y="469" fill="#f6eff3" font-family="sans-serif" font-size="21" font-weight="700">Emulador de terminal</text>
 <text x="39" y="493" fill="#e2c6d4" font-family="sans-serif" font-size="18" font-weight="600">Pinta el fondo principal</text>
 <rect x="346" y="416" width="270" height="89" rx="13" fill="#46253c" stroke="#74556a" stroke-width="1.5"/>
-<text x="361" y="440" fill="#ffb1dd" font-family="monospace" font-size="17" font-weight="700">04</text>
+<text x="361" y="440" fill="#ffb1dd" font-family="monospace" font-size="17" font-weight="700">05</text>
 <text x="361" y="469" fill="#f6eff3" font-family="sans-serif" font-size="24" font-weight="700">Vista interactiva</text>
-<text x="361" y="493" fill="#e2c6d4" font-family="sans-serif" font-size="18" font-weight="600">Mensajes, tarjetas y estados</text>
-<path d="M303 160h31m-9-8 9 8-9 8m-22 292h31m-9-8 9 8-9 8M367 211v46m-8-9 8 9 8-9m-8 114v44m-8-9 8 9 8-9" fill="none" stroke="#ffb1dd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="361" y="493" fill="#e2c6d4" font-family="sans-serif" font-size="18" font-weight="600">Colores, marcos y extras</text>
+<path d="M303 160h31m-9-8 9 8-9 8" fill="none" stroke="#ffb1dd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M303 310h31m-9-8 9 8-9 8" fill="none" stroke="#ffb1dd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M303 460h31m-9-8 9 8-9 8" fill="none" stroke="#ffb1dd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M45 211v46m-8-9 8 9 8-9" fill="none" stroke="#ffb1dd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="67" y="242" fill="#e2c6d4" font-family="sans-serif" font-size="20" font-weight="700">declara la extensión</text>
+<path d="M367 211v46m-8-9 8 9 8-9" fill="none" stroke="#ffb1dd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="389" y="242" fill="#e2c6d4" font-family="sans-serif" font-size="20" font-weight="700">paleta y roles</text>
-<text x="389" y="392" fill="#e2c6d4" font-family="sans-serif" font-size="20" font-weight="700">aplica los colores</text>
+<path d="M45 361v46m-8-9 8 9 8-9" fill="none" stroke="#ffb1dd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="67" y="392" fill="#e2c6d4" font-family="sans-serif" font-size="20" font-weight="700">fondo opcional</text>
+<path d="M367 361v46m-8-9 8 9 8-9" fill="none" stroke="#ffb1dd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="389" y="392" fill="#e2c6d4" font-family="sans-serif" font-size="20" font-weight="700">dibuja la interfaz</text>
 </svg>

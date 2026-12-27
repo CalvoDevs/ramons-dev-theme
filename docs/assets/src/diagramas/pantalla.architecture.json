@@ -9,22 +9,25 @@
     "legend": { "mode": "hidden" },
     "repository": {
       "url": "https://github.com/CalvoDevs/ramons-dev-theme.git",
-      "revision": "125ffc6100b456db0a44b867b7b36c8ae3503b9a",
       "link_mode": "local-only"
     }
   },
   "layout": { "mode": "auto" },
   "components": [
-    { "id": "manifest", "type": "database", "label": "package.json", "sublabel": "pi.themes → ./themes", "sources": [{ "path": "package.json", "line": 16, "end_line": 18 }] },
-    { "id": "theme", "type": "database", "label": "Ramons-Dev.json", "sublabel": "Roles de color", "sources": [{ "path": "themes/Ramons-Dev.json", "line": 2, "end_line": 32 }, { "path": "themes/Ramons-Dev.json", "line": 33, "end_line": 89 }] },
-    { "id": "pi", "type": "backend", "label": "Pi", "sublabel": "Carga el tema elegido", "sources": [{ "path": "README.md", "line": 49, "end_line": 55 }, { "path": "test/theme.test.mjs", "line": 132, "end_line": 143 }] },
-    { "id": "terminal", "type": "external", "label": "Emulador de terminal", "sublabel": "Pinta el fondo principal", "sources": [{ "path": "README.md", "line": 20 }, { "path": "README.md", "line": 53, "end_line": 55 }] },
-    { "id": "screen", "type": "frontend", "label": "Vista interactiva", "sublabel": "Mensajes, tarjetas y estados", "sources": [{ "path": "README.md", "line": 37, "end_line": 41 }, { "path": "themes/Ramons-Dev.json", "line": 43, "end_line": 58 }] }
+    { "id": "manifest", "type": "database", "label": "package.json", "sublabel": "Declara tema y extensión", "sources": [{ "path": "package.json", "line": 21, "end_line": 25 }] },
+    { "id": "theme", "type": "database", "label": "Ramons-Dev.json", "sublabel": "Roles de color", "sources": [{ "path": "themes/Ramons-Dev.json", "line": 2, "end_line": 89 }] },
+    { "id": "menu", "type": "backend", "label": "ramons-dev.ts", "sublabel": "/ramons-dev y selección", "sources": [{ "path": "extensions/ramons-dev.ts", "line": 12, "end_line": 22 }] },
+    { "id": "pi", "type": "backend", "label": "Pi", "sublabel": "Carga tema y extensión", "sources": [{ "path": "package.json", "line": 21, "end_line": 25 }] },
+    { "id": "terminal", "type": "external", "label": "Emulador de terminal", "sublabel": "Pinta el fondo principal", "sources": [{ "path": "extensions/background.ts", "line": 24, "end_line": 57 }] },
+    { "id": "screen", "type": "frontend", "label": "Vista interactiva", "sublabel": "Colores, marcos y extras", "sources": [{ "path": "extensions/ramons-dev.ts", "line": 218, "end_line": 246 }] }
   ],
   "connections": [
     { "id": "manifest-theme", "from": "manifest", "to": "theme", "label": "declara la carpeta" },
+    { "id": "manifest-menu", "from": "manifest", "to": "menu", "label": "declara la extensión" },
     { "id": "theme-pi", "from": "theme", "to": "pi", "label": "paleta y roles" },
-    { "id": "pi-screen", "from": "pi", "to": "screen", "label": "aplica los colores" },
+    { "id": "menu-pi", "from": "menu", "to": "pi", "label": "componentes elegidos" },
+    { "id": "menu-terminal", "from": "menu", "to": "terminal", "label": "fondo opcional" },
+    { "id": "pi-screen", "from": "pi", "to": "screen", "label": "dibuja la interfaz" },
     { "id": "terminal-screen", "from": "terminal", "to": "screen", "label": "fondo principal" }
   ]
 }
