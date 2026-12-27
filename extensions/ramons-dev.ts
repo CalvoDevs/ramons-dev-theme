@@ -1,18 +1,26 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { getAgentDir, SettingsManager, type ExtensionAPI, type ExtensionContext } from '@earendil-works/pi-coding-agent';
 import { Key, matchesKey, wrapTextWithAnsi } from '@earendil-works/pi-tui';
-import { createBackground } from './background.ts';
+import { backgroundBlocked, createBackground } from './background.ts';
+import { createCopyCommands } from './copy-commands/index.ts';
 import { framesActive, startFrames } from './message-frames/control.ts';
+import { createModelPicker } from './model-picker/index.ts';
 
 const command = 'ramons-dev';
 const themeName = 'Ramons-Dev';
 const framesCommand = 'message-frames';
+const skillPath = fileURLToPath(new URL('../skills/personalizar-ramons-dev/', import.meta.url));
+const selectionPath = () => join(getAgentDir(), 'ramons-dev-components.json');
 const components = [
   { id: 'colors', label: 'Colores', description: 'Paleta de Ramons-Dev para Pi.' },
   { id: 'frames', label: 'Marcos', description: 'Bordes en mensajes y herramientas.' },
   { id: 'background', label: 'Fondo ciruela', description: '#1A1218 mientras Pi esté abierto.' },
+  { id: 'copy-commands', label: 'Copiar comandos', description: 'Copiá bloques sin ejecutarlos.' },
+  { id: 'model-picker', label: 'Selector de modelos (F9)', description: 'Elegí modelo y esfuerzo.' },
+  { id: 'customization-skill', label: 'Skill para personalizar el tema', description: 'Guía para editar tu fork.' },
 ] as const;
 type Component = (typeof components)[number]['id'];
 type Selection = { version: 1; selected: Component[]; previousTheme?: string | null };
@@ -24,11 +32,12 @@ function readSelection(path: string): Selection | undefined {
     const value = JSON.parse(text);
     const previous = value?.previousTheme;
     if (value?.version !== 1 || !Array.isArray(value.selected)
-      || new Set(value.selected).size !== value.selected.length
-      || !value.selected.every((id: unknown) => components.some((component) => component.id === id))
+      || !value.selected.every((id: unknown) => typeof id === 'string')
       || (previous !== undefined && previous !== null && (typeof previous !== 'string' || previous.length > 500
         || /[\x00-\x1f\x7f]/.test(previous)))) return;
-    return { version: 1, selected: value.selected, previousTheme: previous };
+    const known = value.selected.filter((id: unknown) => components.some((entry) => entry.id === id));
+    if (new Set(known).size !== known.length) return;
+    return { version: 1, selected: known, previousTheme: previous };
   } catch {
     // Missing/invalid state has the same safe behavior: change nothing before the menu.
   }
@@ -45,7 +54,12 @@ function saveSelection(path: string, state: Selection) {
   }
 }
 
-function checklist(ctx: ExtensionContext, initial: Component[]) {
+function withoutRamons(setting: string | undefined) {
+  const names = setting?.split('/').map((name) => name.trim());
+  return names?.includes(themeName) ? names.find((name) => name && name !== themeName) ?? 'system' : undefined;
+}
+
+function checklist(ctx: ExtensionContext, initial: Component[], fallback: string | undefined, standaloneCopy: boolean, standalonePicker: boolean) {
   return ctx.ui.custom<Component[] | undefined>((tui, theme, keys, done) => {
     const selected = new Set(initial);
     let cursor = 0;
@@ -59,8 +73,13 @@ function checklist(ctx: ExtensionContext, initial: Component[]) {
         if (width < 1) return [];
         const all = selected.size === components.length;
         const rows = [
-          ['Tema completo', 'Marca o desmarca todos los componentes.', all ? 'x' : selected.size ? '-' : ' '],
-          ...components.map(({ id, label, description }) => [label, description, selected.has(id) ? 'x' : ' ']),
+          ['Tema completo', 'Marcá o desmarcá todo.', all ? 'x' : selected.size ? '-' : ' '],
+          ...components.map(({ id, label, description }) => [label,
+            id === 'colors' && fallback ? `Si desmarcás Colores, Pi usa ${fallback}.`
+              : id === 'background' && backgroundBlocked() ? 'No se aplica en tmux, screen ni herdr.'
+              : (id === 'copy-commands' && standaloneCopy) || (id === 'model-picker' && standalonePicker)
+                ? 'La copia independiente ya está activa.' : description,
+            selected.has(id) ? 'x' : ' ']),
         ];
         const lines: string[] = [];
         const add = (color: 'accent' | 'text' | 'muted', line: string) => {
@@ -71,8 +90,8 @@ function checklist(ctx: ExtensionContext, initial: Component[]) {
           add(index === cursor ? 'accent' : 'text', `${index === cursor ? '>' : ' '} [${mark}] ${label}`);
           add('muted', `    ${description}`);
         });
-        add('muted', '↑/↓ mover · Espacio marcar');
-        add('muted', 'Enter guardar · Esc cerrar');
+        add('muted', '↑/↓ Movete · Espacio Marcá');
+        add('muted', 'Enter Guardá · Esc Cerrá');
         cache = { width, lines };
         return lines;
       },
@@ -104,6 +123,8 @@ function checklist(ctx: ExtensionContext, initial: Component[]) {
 
 export default function ramonsDev(pi: ExtensionAPI) {
   const background = createBackground();
+  const copy = createCopyCommands(pi);
+  const picker = createModelPicker(pi);
   let frames: ReturnType<typeof startFrames> | undefined;
   let firstPrompt: ReturnType<typeof setImmediate> | undefined;
   let open = false;
@@ -111,6 +132,14 @@ export default function ramonsDev(pi: ExtensionAPI) {
   let attempted = false;
   let registeredFramesCommand = false;
   let restoredSetting: string | undefined;
+  let standaloneCopy = false;
+  let standalonePicker = false;
+  let pickerRegistered = false;
+
+  function hasCommand(name: string) {
+    return pi.getCommands().some((command) => command.source === 'extension'
+      && (command.name === name || command.name.startsWith(`${name}:`)));
+  }
 
   function setFrames(enabled: boolean, ctx: ExtensionContext) {
     try {
@@ -125,8 +154,7 @@ export default function ramonsDev(pi: ExtensionAPI) {
   }
 
   function registerFramesCommand() {
-    if (registeredFramesCommand || pi.getCommands().some(({ name, source }) => source === 'extension'
-      && (name === framesCommand || name.startsWith(`${framesCommand}:`)))) return;
+    if (registeredFramesCommand || hasCommand(framesCommand)) return;
     registeredFramesCommand = true;
     pi.registerCommand(framesCommand, {
       description: 'Message frames: on | off | status (presentation only; reload uses /ramons-dev selection)',
@@ -145,17 +173,22 @@ export default function ramonsDev(pi: ExtensionAPI) {
 
   async function show(ctx: ExtensionContext) {
     if (ctx.mode !== 'tui' || open || stopped) return;
-    const path = join(getAgentDir(), 'ramons-dev-components.json');
+    const path = selectionPath();
     const previous = readSelection(path);
+    const initialTheme = pi.getSettings().theme;
+    const alreadyRamons = withoutRamons(initialTheme);
+    const initial: Component[] = previous?.selected ?? (alreadyRamons ? ['colors'] : []);
+    const fallback = previous?.previousTheme === undefined && initial.includes('colors') ? alreadyRamons : undefined;
     open = true;
     try {
-      const selected = await checklist(ctx, previous?.selected ?? []);
+      const selected = await checklist(ctx, initial, fallback, standaloneCopy, standalonePicker);
       if (stopped || (selected === undefined && previous)) return;
-      const state: Selection = { version: 1, selected: selected ?? [], previousTheme: previous?.previousTheme };
+      const state: Selection = { version: 1, selected: selected ?? initial, previousTheme: previous?.previousTheme };
       const withColors = selected?.includes('colors');
-      const newColors = withColors && !previous?.selected.includes('colors');
       const currentTheme = pi.getSettings().theme;
-      const settings = (newColors || state.previousTheme !== undefined)
+      const newColors = withColors && !initial.includes('colors') && !withoutRamons(currentTheme);
+      const removeExistingColors = selected !== undefined && !withColors && fallback !== undefined && currentTheme === initialTheme;
+      const settings = (newColors || removeExistingColors || state.previousTheme !== undefined)
         ? SettingsManager.create(ctx.cwd, getAgentDir(), { projectTrusted: ctx.isProjectTrusted() })
         : undefined;
       const editableTheme = settings?.getProjectSettings().theme === undefined;
@@ -168,7 +201,7 @@ export default function ramonsDev(pi: ExtensionAPI) {
       if (selected === undefined) return;
       if (newColors) {
         if (!canEdit) {
-          ctx.ui.notify('Colores no aplicados. Quita el tema del proyecto o inicia Pi sin --use-theme; después vuelve a marcar Colores en /ramons-dev.', 'warning');
+          ctx.ui.notify('Colores no aplicados. Quitá el tema del proyecto o iniciá Pi sin --use-theme; después volvé a marcar Colores en /ramons-dev.', 'warning');
           state.selected = state.selected.filter((id) => id !== 'colors');
           saveSelection(path, state);
         } else {
@@ -184,11 +217,20 @@ export default function ramonsDev(pi: ExtensionAPI) {
             }
             restoredSetting = undefined;
           } else {
-            ctx.ui.notify(`No se pudo activar ${themeName}: ${result.error}. Ejecuta /reload y vuelve a marcar Colores.`, 'error');
+            ctx.ui.notify(`No se pudo activar ${themeName}: ${result.error}. Ejecutá /reload y volvé a marcar Colores.`, 'error');
             state.selected = state.selected.filter((id) => id !== 'colors');
             state.previousTheme = undefined;
             saveSelection(path, state);
           }
+        }
+      } else if (removeExistingColors) {
+        if (!canEdit) {
+          ctx.ui.notify('El tema del proyecto o --use-theme sigue activo. Quitá esa opción para cambiar Colores desde /ramons-dev.', 'warning');
+          state.selected.unshift('colors');
+          saveSelection(path, state);
+        } else {
+          const result = ctx.ui.setTheme(fallback);
+          if (!result.success) ctx.ui.notify(`No se pudo activar ${fallback}: ${result.error}. Elegí un tema en /settings > Theme.`, 'warning');
         }
       } else if (!withColors && state.previousTheme !== undefined) {
         if (canEdit && savedTheme === themeName && currentTheme === themeName && ctx.ui.theme.name === themeName) {
@@ -200,10 +242,10 @@ export default function ramonsDev(pi: ExtensionAPI) {
             const error = settings!.drainErrors()[0];
             if (error) throw error.error;
             restoredSetting = original;
-            ctx.ui.notify('Tema automático guardado. Sal con /quit y vuelve a abrir Pi para aplicarlo.', 'info');
+            ctx.ui.notify('Tema automático guardado. Salí con /quit y volvé a abrir Pi para aplicarlo.', 'info');
           } else if (original !== themeName) {
             const result = ctx.ui.setTheme(original);
-            if (!result.success) ctx.ui.notify(`No se pudo restaurar ${original}: ${result.error}. Elige un tema en /settings > Theme.`, 'warning');
+            if (!result.success) ctx.ui.notify(`No se pudo restaurar ${original}: ${result.error}. Elegí un tema en /settings > Theme.`, 'warning');
           }
         }
         state.previousTheme = undefined;
@@ -211,10 +253,29 @@ export default function ramonsDev(pi: ExtensionAPI) {
       }
       setFrames(selected.includes('frames'), ctx);
       if (!selected.includes('frames') && framesActive()) {
-        ctx.ui.notify('Marcos de Ramons-Dev desactivados. Otra copia sigue activa; usa /message-frames off para apagarla.', 'warning');
+        ctx.ui.notify('Marcos de Ramons-Dev desactivados. Otra copia sigue activa; usá /message-frames off para apagarla.', 'warning');
       }
-      if (selected.includes('background')) void background.start(ctx);
-      else background.stop();
+      if (selected.includes('background')) {
+        const justChosen = !initial.includes('background');
+        if (justChosen && backgroundBlocked()) {
+          ctx.ui.notify('Fondo ciruela guardado. Se aplica al abrir Pi fuera de tmux, screen y herdr.', 'info');
+        } else {
+          void background.start(ctx, justChosen);
+        }
+      } else background.stop();
+      if (!standaloneCopy) copy.setEnabled(selected.includes('copy-commands'), ctx);
+      if (pickerRegistered) picker.setEnabled(selected.includes('model-picker'), ctx);
+      if (standaloneCopy && initial.includes('copy-commands') && !selected.includes('copy-commands')) {
+        ctx.ui.notify('La copia independiente de Copiar comandos sigue activa. Desactivala en pi config si querés quitarla.', 'info');
+      }
+      if (standalonePicker && initial.includes('model-picker') && !selected.includes('model-picker')) {
+        ctx.ui.notify('La copia independiente del selector de modelos sigue activa. Desactivala en pi config si querés quitarla.', 'info');
+      }
+      if ((!standalonePicker && selected.includes('model-picker') && !pickerRegistered)
+        || selected.includes('customization-skill') !== Boolean(previous?.selected.includes('customization-skill'))) {
+        if ('reload' in ctx && typeof ctx.reload === 'function' && ctx.isIdle()) return await ctx.reload();
+        ctx.ui.notify('Selección guardada. Cuando Pi esté libre, ejecutá /reload para aplicar los cambios.', 'info');
+      }
     } catch (error) {
       ctx.ui.notify(`No se pudo guardar la selección de Ramons-Dev: ${String(error)}`, 'error');
     } finally {
@@ -222,12 +283,23 @@ export default function ramonsDev(pi: ExtensionAPI) {
     }
   }
 
-  pi.registerCommand(command, { description: 'Elegir los componentes de Ramons-Dev', handler: (_args, ctx) => show(ctx) });
+  pi.registerCommand(command, { description: 'Elegí los componentes de Ramons-Dev', handler: (_args, ctx) => show(ctx) });
+  pi.on('resources_discover', () => readSelection(selectionPath())?.selected.includes('customization-skill')
+    ? { skillPaths: [skillPath] } : undefined);
   pi.on('session_start', (event, ctx) => {
     if (ctx.mode !== 'tui') return;
     stopped = false;
     registerFramesCommand();
-    const state = readSelection(join(getAgentDir(), 'ramons-dev-components.json'));
+    const state = readSelection(selectionPath());
+    // The standalone copies are already registered before this hook. Leave both their
+    // widget key and F9 alone; Pi would otherwise show a shortcut conflict.
+    standaloneCopy = hasCommand('copiar-comando');
+    standalonePicker = hasCommand('model-picker');
+    if (!standaloneCopy) copy.setEnabled(state?.selected.includes('copy-commands') ?? false, ctx);
+    if (!standalonePicker && state?.selected.includes('model-picker')) {
+      pickerRegistered = true;
+      picker.setEnabled(true, ctx);
+    }
     setFrames(state?.selected.includes('frames') ?? false, ctx);
     if (state?.selected.includes('background')) void background.start(ctx);
     if (event.reason === 'startup' && !state && !attempted) {
@@ -239,8 +311,12 @@ export default function ramonsDev(pi: ExtensionAPI) {
       });
     }
   });
-  pi.on('session_shutdown', () => {
+  pi.on('session_shutdown', (_event, ctx) => {
     stopped = true;
+    if (ctx?.mode === 'tui') {
+      copy.setEnabled(false, ctx);
+      picker.setEnabled(false, ctx);
+    }
     if (firstPrompt) clearImmediate(firstPrompt);
     firstPrompt = undefined;
     background.stop();

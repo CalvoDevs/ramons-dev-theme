@@ -11,6 +11,7 @@ const command = 'ramons-dev';
 const stateFile = 'ramons-dev-components.json';
 const entries = [
   '  [ ] Tema completo', '  [ ] Colores', '  [ ] Marcos', '  [ ] Fondo ciruela',
+  '  [ ] Copiar comandos', '  [ ] Selector de modelos (F9)', '  [ ] Skill para personalizar el tema',
 ];
 const down = '\x1b[B';
 const up = '\x1b[A';
@@ -80,7 +81,8 @@ if (!root) {
     loaded.runtime.getSettings = () => JSON.parse(readFileSync(join(dir, 'settings.json'), 'utf8'));
     pi.initTheme(initialTheme);
     let menu;
-    const notices = [], writes = [], queries = [];
+    const notices = [], writes = [], queries = [], widgets = new Map();
+    let reloads = 0;
     const tui = {
       terminal: { write: (s) => writes.push(s) },
       requestRender() {},
@@ -91,6 +93,10 @@ if (!root) {
     };
     const ctx = {
       cwd: dir, mode, hasUI: mode === 'tui' || mode === 'rpc', isIdle: () => true, isProjectTrusted: () => false,
+      sessionManager: { getBranch: () => [] },
+      modelRegistry: { getAvailable: () => [], find() {}, getError() {}, refresh: async () => ({ errors: new Map() }) },
+      scopedModels: [],
+      reload: async () => { reloads++; },
       ui: {
         notify: (...args) => notices.push(args),
         theme: { name: initialTheme },
@@ -101,7 +107,10 @@ if (!root) {
           writeFileSync(join(dir, 'settings.json'), JSON.stringify({ ...settings, theme: name }));
           return { success: true };
         },
-        setWidget(_key, factory) { if (factory) factory(tui, theme); },
+        setWidget(key, factory) {
+          if (factory) widgets.set(key, factory(tui, theme));
+          else widgets.delete(key);
+        },
         custom(factory) {
           assert.equal(menu, undefined, 'Only one menu is open');
           return new Promise((resolve) => {
@@ -115,11 +124,19 @@ if (!root) {
         },
       },
     };
+    loaded.runtime.getThinkingLevel = () => 'off';
     return {
-      ctx, notices, writes, queries, commands,
+      ctx, notices, writes, queries, commands, widgets,
+      get reloads() { return reloads; },
+      shortcuts: () => loaded.extensions.flatMap((ext) => [...ext.shortcuts.keys()]),
+      async resources() {
+        const results = await Promise.all((extension.handlers.get('resources_discover') ?? [])
+          .map((handler) => handler({ reason: 'startup' }, ctx)));
+        return results.flatMap((result) => result?.skillPaths ?? []);
+      },
       emit(type, reason) {
         return withTty(tty, async () => {
-          const event = { type, reason };
+          const event = typeof reason === 'object' ? { type, ...reason } : { type, reason };
           for (const ext of loaded.extensions) for (const handler of ext.handlers.get(type) ?? []) await handler(event, ctx);
           await advance();
         });
@@ -149,8 +166,8 @@ if (!root) {
     assert.equal(frameCount(), 0);
     assert.equal(run.ctx.ui.theme.name, 'dark');
     assert.deepEqual(slots(run), entries);
-    assert.match(lines(run).join('\n'), /↑\/↓ mover.*Espacio marcar/s);
-    assert.match(lines(run).join('\n'), /Enter guardar.*Esc cerrar/s);
+    assert.match(lines(run).join('\n'), /↑\/↓ Movete.*Espacio Marcá/s);
+    assert.match(lines(run).join('\n'), /Enter Guardá.*Esc Cerrá/s);
     assert.ok(run.menu.render(22).every((row) => visibleWidth(row) <= 22));
     assert.ok(run.menu.render(22).some((row) => row !== plain(row)));
     keys(run, ' ');
@@ -159,7 +176,7 @@ if (!root) {
     assert.deepEqual(slots(run), entries);
     keys(run, up, ' ');
     assert.match(selectedLines(run)[0], /\[-\]/);
-    assert.match(selectedLines(run)[3], /\[x\] Fondo ciruela/);
+    assert.match(selectedLines(run)[6], /\[x\] Skill para personalizar el tema/);
     keys(run, escape);
     await advance();
     assert.equal(frameCount(), 0);
@@ -209,13 +226,13 @@ if (!root) {
   test('missing or corrupt state leaves a 1.1.0 theme untouched; dismissal is remembered', async (t) => {
     const dir = profile(t, 'Ramons-Dev');
     const state = join(dir, stateFile);
-    for (const malformed of ['{', '{"version":1,"selected":["unknown"]}', '{"version":1,"selected":["frames","frames"]}']) {
+    for (const malformed of ['{', '{"version":1,"selected":[12]}', '{"version":1,"selected":["frames","frames"]}']) {
       writeFileSync(state, malformed);
       const run = await runtime(dir, { initialTheme: 'Ramons-Dev' });
       await show(run);
       assert.equal(run.ctx.ui.theme.name, 'Ramons-Dev');
       assert.equal(frameCount(), 0);
-      assert.deepEqual(slots(run), entries);
+      assert.deepEqual(slots(run), entries.map((line, index) => line.replace('[ ]', index === 0 ? '[-]' : index === 1 ? '[x]' : '[ ]')));
       keys(run, escape);
       await advance();
       assert.deepEqual(run.notices, []);
@@ -283,7 +300,7 @@ if (!root) {
     keys(run, down, ' ', enter);
     await reopened.done;
     assert.deepEqual(JSON.parse(readFileSync(join(dir, 'settings.json'), 'utf8')), { theme: 'light/dark', quietStartup: true });
-    assert.deepEqual(run.notices, [['Tema automático guardado. Sal con /quit y vuelve a abrir Pi para aplicarlo.', 'info']]);
+    assert.deepEqual(run.notices, [['Tema automático guardado. Salí con /quit y volvé a abrir Pi para aplicarlo.', 'info']]);
   });
 
   test('plum uses the reported background for undo and cleans up on unselect, reload and exit', async (t) => {
@@ -318,7 +335,7 @@ if (!root) {
 
   test('plum does not write without a terminal or in an unverified multiplexer', async (t) => {
     const dir = profile(t, 'dark');
-    const unavailable = 'Fondo ciruela no aplicado: abre Pi directamente en una terminal compatible, sin tmux ni herdr.';
+    const unavailable = 'Para usar Fondo ciruela, abrí Pi directamente en una terminal compatible, sin tmux, screen ni herdr.';
     directTerminal(t);
     const run = await runtime(dir);
     await show(run);
@@ -335,7 +352,14 @@ if (!root) {
         await next.emit('session_start', 'startup');
         assert.deepEqual(next.writes, [], name);
         assert.deepEqual(next.queries, [], name);
-        assert.deepEqual(next.notices, [[unavailable, 'warning']], name);
+        assert.deepEqual(next.notices, [], name);
+        await next.emit('session_start', 'reload');
+        assert.deepEqual(next.notices, [], name);
+        const reopened = await next.open();
+        assert.match(lines(next).join('\n'), /No se aplica en tmux, screen ni herdr\./);
+        keys(next, enter);
+        await reopened.done;
+        assert.deepEqual(next.notices, [], name);
       } finally {
         if (before === undefined) delete process.env[name];
         else process.env[name] = before;
@@ -345,12 +369,93 @@ if (!root) {
     await noReply.emit('session_start', 'startup');
     assert.deepEqual(noReply.writes, []);
     assert.equal(noReply.queries.length, 1);
-    assert.deepEqual(noReply.notices, [[unavailable, 'warning']]);
+    assert.deepEqual(noReply.notices, []);
     const unchanged = await runtime(dir, { tty: true });
     await unchanged.emit('session_start', 'startup');
     assert.deepEqual(unchanged.writes, ['\x1b]11;#1A1218\x07','\x1b]11;#203365\x07']);
     assert.equal(unchanged.queries.length, 2);
-    assert.deepEqual(unchanged.notices, [[unavailable, 'warning']]);
+    assert.deepEqual(unchanged.notices, []);
+  });
+
+  test('an existing Ramons-Dev setting or pair starts checked; unchecking uses the stated fallback', async (t) => {
+    const dir = profile(t, 'Ramons-Dev');
+    const config = join(dir, 'settings.json');
+    const state = join(dir, stateFile);
+    for (const [setting, fallback, active] of [['Ramons-Dev', 'system', 'Ramons-Dev'], ['light/Ramons-Dev', 'light', 'light'], ['Ramons-Dev/dark', 'dark', 'dark']]) {
+      writeFileSync(config, JSON.stringify({ theme: setting }));
+      writeFileSync(state, '{');
+      const run = await runtime(dir, { initialTheme: active });
+      await show(run);
+      assert.match(selectedLines(run)[1], /\[x\] Colores/);
+      assert.match(lines(run).join('\n'), new RegExp(`Si desmarcás Colores, Pi usa ${fallback}\\.`));
+      keys(run, down, ' ', enter);
+      await advance();
+      assert.equal(run.ctx.ui.theme.name, fallback);
+      assert.deepEqual(run.notices, []);
+      assert.equal(JSON.parse(readFileSync(config, 'utf8')).theme, fallback);
+    }
+  });
+
+  test('known components survive unknown saved ids; skill appears only when selected and requests reload', async (t) => {
+    const dir = profile(t, 'dark');
+    writeFileSync(join(dir, stateFile), JSON.stringify({ version: 1, selected: ['from-the-future', 'frames', 'from-the-future'] }));
+    const run = await runtime(dir);
+    t.after(() => run.emit('session_shutdown', 'quit'));
+    await run.emit('session_start', 'startup');
+    assert.equal(run.menu, undefined);
+    assert.equal(frameCount(), 1);
+    assert.deepEqual(await run.resources(), []);
+    const opened = await run.open();
+    keys(run, up, ' ', enter);
+    await opened.done;
+    assert.equal(run.reloads, 1);
+    const discovered = await run.resources();
+    assert.equal(discovered.length, 1);
+    const { skills, diagnostics } = pi.loadSkillsFromDir({ dir: discovered[0], source: 'test' });
+    assert.deepEqual(diagnostics, []);
+    assert.deepEqual(skills.map(({ name }) => name), ['personalizar-ramons-dev']);
+    const again = await run.open();
+    keys(run, up, ' ', enter);
+    await again.done;
+    assert.equal(run.reloads, 2);
+    assert.deepEqual(await run.resources(), []);
+  });
+
+  test('copy and model picker are available only after selection and become inert when unchecked', async (t) => {
+    const dir = profile(t, 'dark');
+    const run = await runtime(dir);
+    await show(run);
+    const names = () => run.commands().map(({ name }) => name);
+    const message = { role: 'assistant', content: [{ type: 'text', text: '```sh\necho hola\n```' }] };
+    assert.ok(!names().includes('copiar-comando') && !names().includes('model-picker'));
+    assert.deepEqual(run.shortcuts(), []);
+    await run.emit('message_end', { message });
+    assert.equal(run.widgets.size, 0);
+    keys(run, down, down, down, down, ' ', down, ' ', enter);
+    await advance();
+    assert.ok(names().includes('copiar-comando'));
+    assert.ok(!names().includes('model-picker'));
+    assert.equal(run.reloads, 1, 'Pi binds new registered shortcuts on reload');
+    await run.emit('session_shutdown', 'reload');
+    assert.equal(run.widgets.size, 0);
+    const resumed = await runtime(dir);
+    await resumed.emit('session_start', 'reload');
+    assert.ok(resumed.commands().some(({ name }) => name === 'model-picker'));
+    await resumed.emit('message_end', { message });
+    assert.deepEqual([...resumed.widgets.keys()], ['copy-commands']);
+    assert.match(plain(resumed.widgets.get('copy-commands').render(70)[0]), /⧉ echo hola/);
+    assert.deepEqual(resumed.shortcuts(), ['f9']);
+    const opened = await resumed.open();
+    keys(resumed, down, down, down, down, ' ', down, ' ', enter);
+    await opened.done;
+    await resumed.emit('message_end', { message });
+    assert.equal(resumed.widgets.size, 0);
+    for (const name of ['copiar-comando', 'model-picker']) await resumed.commands().find((c) => c.name === name).handler('', resumed.ctx);
+    assert.equal(resumed.menu, undefined);
+    assert.deepEqual(resumed.notices, [
+      ['Copiar comandos está desactivado. Marcá la opción en /ramons-dev.', 'info'],
+      ['El selector de modelos está desactivado. Marcá la opción en /ramons-dev.', 'info'],
+    ]);
   });
 
   test('with the independent copy, one /message-frames remains and unselect reports the outstanding lease', async (t) => {
@@ -368,7 +473,7 @@ if (!root) {
     keys(run, down, down, ' ', enter);
     await reopened.done;
     assert.equal(frameCount(), 1);
-    assert.deepEqual(run.notices, [['Marcos de Ramons-Dev desactivados. Otra copia sigue activa; usa /message-frames off para apagarla.', 'warning']]);
+    assert.deepEqual(run.notices, [['Marcos de Ramons-Dev desactivados. Otra copia sigue activa; usá /message-frames off para apagarla.', 'warning']]);
     await run.commands().find((c) => c.name === 'message-frames').handler('off', run.ctx);
     assert.equal(frameCount(), 0);
     assert.deepEqual(run.notices.at(-1), ['Message frames: off', 'info']);
